@@ -15,6 +15,7 @@ export class MenuController {
     await this.service.initialize();
     this.state = this.service.getInitialState();
     this.render();
+    document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
   }
 
   bindEvents() {
@@ -53,7 +54,9 @@ export class MenuController {
     const viewModel = this.service.buildViewModel(this.state);
     this.renderer.render(viewModel);
 
-    const section = document.getElementById(viewModel.activeSectionId);
-    section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!viewModel.printLayout) {
+      const section = document.getElementById(viewModel.activeSectionId);
+      section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
 }

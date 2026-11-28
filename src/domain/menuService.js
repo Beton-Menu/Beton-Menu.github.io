@@ -161,6 +161,7 @@ export class MenuService {
     const activeSection = this.getSection(state.activeSectionId);
     const sectionGroups = this.getGroupsForSection(activeSection);
     const selectedGroup = sectionGroups.find((group) => group.id === state.activeGroupId) ?? null;
+    const printLayout = activeCategory.printLayout;
 
     return {
       venue: this.getVenue(),
@@ -169,6 +170,10 @@ export class MenuService {
       activeCategoryId: activeCategory.id,
       activeSectionId: activeSection.id,
       activeGroupId: state.activeGroupId ?? null,
+      printLayout: printLayout && {
+        ...printLayout,
+        columns: printLayout.columns.map((column) => column.map((id) => this.getSection(id))),
+      },
       activeSection: {
         ...activeSection,
         navigationMode: activeSection.navigationMode ?? 'default',
