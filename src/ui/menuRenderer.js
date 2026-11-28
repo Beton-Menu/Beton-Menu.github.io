@@ -104,69 +104,6 @@ function renderSection(section, selectedGroup, activeGroupId) {
   `;
 }
 
-function renderKitchenItem(item) {
-  const descriptionClass = item.inlineDescription
-    ? 'kitchen-menu__description kitchen-menu__description--inline'
-    : 'kitchen-menu__description';
-
-  return `
-    <li class="kitchen-menu__item">
-      <div>
-        <span class="kitchen-menu__item-name">${escapeHtml(item.name)}</span>
-        ${item.description ? `<span class="${descriptionClass}">${escapeHtml(item.description)}</span>` : ''}
-      </div>
-      ${item.price ? `<span class="kitchen-menu__price">${escapeHtml(item.price)}</span>` : ''}
-    </li>
-  `;
-}
-
-function renderKitchenGroup(group) {
-  return `
-    <div class="kitchen-menu__group${group.title ? ' kitchen-menu__group--variants' : ''}">
-      ${group.title ? `<h4 class="kitchen-menu__group-title">${escapeHtml(group.title)}</h4>` : ''}
-      <ul class="kitchen-menu__items">
-        ${group.items.map(renderKitchenItem).join('')}
-      </ul>
-      ${group.note ? `<p class="kitchen-menu__group-note">${escapeHtml(group.note)}</p>` : ''}
-    </div>
-  `;
-}
-
-function renderKitchenSection(section) {
-  return `
-    <section class="kitchen-menu__section" id="${escapeHtml(section.id)}">
-      <h3 class="kitchen-menu__section-heading">
-        ${escapeHtml(section.title)}
-        ${section.price ? `<span class="kitchen-menu__price">${escapeHtml(section.price)}</span>` : ''}
-      </h3>
-      ${section.groups.map(renderKitchenGroup).join('')}
-    </section>
-  `;
-}
-
-function renderKitchenMenu(layout) {
-  return `
-    <article class="kitchen-menu" aria-labelledby="kitchen-menu-title">
-      <div class="kitchen-menu__masthead">
-        <h2 class="kitchen-menu__title" id="kitchen-menu-title">${escapeHtml(layout.title)}</h2>
-        <p class="kitchen-menu__intro">${escapeHtml(layout.intro)}</p>
-      </div>
-      <p class="kitchen-menu__note">${escapeHtml(layout.note)}</p>
-      <div class="kitchen-menu__columns">
-        ${layout.columns
-          .map((column, index) => `
-            <div class="kitchen-menu__column">
-              ${column.map(renderKitchenSection).join('')}
-              ${index === layout.columns.length - 1 ? '<p class="kitchen-menu__logo" aria-hidden="true">Бет<span>о</span>н</p>' : ''}
-            </div>
-          `)
-          .join('')}
-        <p class="kitchen-menu__disclaimer">${escapeHtml(layout.disclaimer)}</p>
-      </div>
-    </article>
-  `;
-}
-
 export class MenuRenderer {
   constructor({ categoriesContainer, subcategoriesContainer, contentContainer, footerContainer }) {
     this.categoriesContainer = categoriesContainer;
@@ -188,9 +125,8 @@ export class MenuRenderer {
       .join('');
 
     this.subcategoriesContainer.innerHTML = viewModel.sections
-      .map((section) => viewModel.printLayout
-        ? `<a class="subcategory-btn" href="#${escapeHtml(section.id)}">${escapeHtml(section.label)}</a>`
-        : renderButton({
+      .map((section) =>
+        renderButton({
           ...section,
           role: 'section',
           activeId: viewModel.activeSectionId,
@@ -199,10 +135,11 @@ export class MenuRenderer {
       )
       .join('');
 
-    this.contentContainer.classList.toggle('menu-root--print', Boolean(viewModel.printLayout));
-    this.contentContainer.innerHTML = viewModel.printLayout
-      ? renderKitchenMenu(viewModel.printLayout)
-      : renderSection(viewModel.activeSection, viewModel.selectedGroup, viewModel.activeGroupId);
+    this.contentContainer.innerHTML = renderSection(
+      viewModel.activeSection,
+      viewModel.selectedGroup,
+      viewModel.activeGroupId,
+    );
 
     this.footerContainer.innerHTML = `
       <p>${escapeHtml(viewModel.venue.address)}</p>
